@@ -43,13 +43,22 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apostar - Quiniela Posadas</title>
+    <title>Apostar - Agencia De Quiniela 297</title>
     <link rel="stylesheet" href="../css/estilos.css">
+    <!-- ICONO DE LA PÁGINA (FAVICON) CORREGIDO -->
+    <link rel="icon" href="../imagenes/logo.png" type="image/png">
+    <link rel="shortcut icon" href="../imagenes/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="../imagenes/logo.png">
+    
+    <!-- Para diferentes dispositivos -->
+    <link rel="icon" type="image/png" sizes="32x32" href="../imagenes/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../imagenes/logo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../imagenes/logo.png">
 </head>
 <body>
     <header>
         <div class="container">
-            <h1>Quiniela Posadas</h1>
+            <h1>Agencia De Quiniela 297</h1>
             <nav>
                 <ul>
                     <li><a href="../index.php">Inicio</a></li>

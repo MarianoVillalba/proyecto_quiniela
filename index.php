@@ -8,21 +8,13 @@ session_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agencia De Quiniela 297</title>
     <link rel="stylesheet" href="css/estilos.css">
-        <!-- ICONO DE LA PÁGINA (FAVICON) -->
     <link rel="icon" href="imagenes/logo.png" type="image/png">
-    <link rel="shortcut icon" href="imagenes/logo.png" type="image/png">
-    <link rel="apple-touch-icon" href="imagenes/logo.png">
-    
-    <!-- Para diferentes dispositivos -->
-    <link rel="icon" type="image/png" sizes="32x32" href="imagenes/logo.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="imagenes/logo.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="imagenes/logo.png">
 </head>
 <body>
     <header>
         <div class="container">
-              <div class="logo-container">
-              <img src="imagenes/logo.png" alt="Logo Quiniela 297" class="logo">
+            <div class="logo-container">
+                <img src="imagenes/logo.png" alt="Logo Quiniela 297" class="logo">
                 <h1>Agencia De Quiniela 297</h1>
                 <nav>
                     <ul>
@@ -34,10 +26,11 @@ session_start();
                             <li><a href="php/cerrar_sesion.php">Cerrar Sesión</a></li>
                         <?php else: ?>
                             <li><a href="php/inicio_sesion.php">Iniciar Sesión</a></li>
-                            <li><a href="php/registro.php">Registrarse</a></li> <!-- NUEVA LÍNEA AGREGADA -->
+                            <li><a href="php/registro.php">Registrarse</a></li>
                         <?php endif; ?>
                     </ul>
                 </nav>
+            </div>
         </div>
     </header>
 
@@ -49,7 +42,7 @@ session_start();
             <?php if(!isset($_SESSION['usuario_id'])): ?>
                 <div class="cta-buttons">
                     <a href="php/inicio_sesion.php" class="btn">Iniciar Sesión</a>
-                    <a href="php/registro.php" class="btn" style="background-color: #27ae60;">Crear Cuenta</a> <!-- BOTÓN AGREGADO -->
+                    <a href="php/registro.php" class="btn" style="background-color: #27ae60;">Crear Cuenta</a>
                 </div>
             <?php else: ?>
                 <div class="user-info">
@@ -78,6 +71,9 @@ session_start();
         </div>
     </footer>
 
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+    <!-- Script de IA -->
     <script src="js/ia_quiniela.js"></script>
 </body>
 </html>

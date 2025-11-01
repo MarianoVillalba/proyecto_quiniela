@@ -36,6 +36,9 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión - Quiniela Posadas</title>
     <link rel="stylesheet" href="../css/estilos.css">
+    <!-- ICONO DE LA PÁGINA -->
+    <link rel="icon" href="../imagenes/logo.png" type="image/png">
+    <link rel="shortcut icon" href="../imagenes/logo.png" type="image/png">
 </head>
 <body>
     <header>
@@ -66,9 +69,14 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
                            value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>">
                 </div>
                 
-                <div class="form-group">
+                <div class="form-group password-group">
                     <label for="password">Contraseña:</label>
-                    <input type="password" id="password" name="password" required>
+                    <div class="password-row">
+                        <input type="password" id="password" name="password" required class="password-input">
+                        <button type="button" class="eye-toggle" onclick="togglePassword()">
+                            🙈
+                        </button>
+                    </div>
                 </div>
                 
                 <button type="submit" class="btn">Iniciar Sesión</button>
@@ -85,5 +93,20 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
             </p>
         </div>
     </main>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeButton = document.querySelector('.eye-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeButton.textContent = '🙉';
+            } else {
+                passwordInput.type = 'password';
+                eyeButton.textContent = '🙈';
+            }
+        }
+    </script>
 </body>
 </html>

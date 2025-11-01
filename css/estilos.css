@@ -696,3 +696,71 @@ footer {
         height: 25px;
     }
 }
+/* Estilos para el ojo al lado de la contraseña */
+.password-group {
+    position: relative;
+}
+
+.password-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.password-input {
+    flex: 1;
+    padding: 0.9rem;
+    border: 2px solid #FFB74D;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.password-input:focus {
+    outline: none;
+    border-color: #FF9800;
+    box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.2);
+    transform: scale(1.02);
+}
+
+.eye-toggle {
+    background: linear-gradient(135deg, #FFB74D, #FF9800);
+    border: 2px solid #FF8E35;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 0.6rem 0.8rem;
+    transition: all 0.3s ease;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.eye-toggle:hover {
+    background: linear-gradient(135deg, #FF9800, #FF8E35);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+}
+
+.eye-toggle:active {
+    transform: scale(0.95);
+}
+
+/* Responsive para el ojo al lado */
+@media (max-width: 480px) {
+    .password-row {
+        gap: 8px;
+    }
+    
+    .eye-toggle {
+        font-size: 1.1rem;
+        padding: 0.5rem 0.7rem;
+        min-width: 55px;
+    }
+    
+    .password-input {
+        padding: 0.8rem;
+    }
+}

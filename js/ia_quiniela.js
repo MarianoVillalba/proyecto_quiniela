@@ -1,247 +1,200 @@
-// PRIMERA IA: Análisis de Frecuencia y Patrones
-class IAFrecuencia {
+// CLASE PRINCIPAL DE LA IA CON TENSORFLOW
+class IAQuinielaTF {
     constructor() {
+        // Array para almacenar los números históricos de la base de datos
         this.historial = [];
-        this.cargarHistorial();
+        
+        // Variable para guardar el modelo de machine learning
+        this.modelo = null;
+        
+        // Bandera para saber si el modelo ya fue entrenado
+        this.modeloListo = false;
+        
+        // Array de emojis para hacer más atractiva la visualización
+        this.emojis = ['🎯','🍀','💰','🎲','⭐','🔥','💎','🍒','🪙','🎉'];
     }
 
-    cargarHistorial() {
-        for(let i = 0; i < 1000; i++) {
-            this.historial.push(this.padNumber(Math.floor(Math.random() * 100)));
+    // MÉTODO PARA CARGAR DATOS DESDE LA BASE DE DATOS
+    async cargarHistorial() {
+        try {
+            // Hacer petición al archivo PHP que obtiene los números de la BD
+            const response = await fetch('php/get_numeros.php');
+            
+            // Convertir la respuesta a formato JSON
+            const data = await response.json();
+            
+            // Mostrar en consola para debugging
+            console.log("Historial desde PHP:", data);
+            
+            // Convertir los números de string a número y filtrar valores inválidos
+            this.historial = data.map(n => parseInt(n)).filter(n => !isNaN(n));
+        } catch (error) {
+            // Si hay error (archivo PHP no existe, etc.), usar datos de ejemplo
+            console.warn("No se pudo cargar historial, usando datos de ejemplo");
+            
+            // Generar 50 números aleatorios como respaldo
+            this.historial = Array.from({length: 50}, () => Math.floor(Math.random() * 100));
+        }
+
+        // Si después de todo tenemos menos de 5 números, generar más datos de ejemplo
+        if(this.historial.length < 5){
+            this.historial = Array.from({length: 50}, () => Math.floor(Math.random() * 100));
         }
     }
 
-    padNumber(num) {
-        return num.toString().padStart(2, '0');
-    }
+    // MÉTODO PARA ENTRENAR EL MODELO DE MACHINE LEARNING
+    async entrenarModelo() {
+        // Si no hay historial, cargarlo primero
+        if(this.historial.length === 0) await this.cargarHistorial();
+        
+        // Si el modelo ya está entrenado, no hacer nada
+        if(this.modeloListo) return;
 
-    analizarFrecuencia() {
-        const frecuencia = {};
-        this.historial.forEach(numero => {
-            frecuencia[numero] = (frecuencia[numero] || 0) + 1;
+        // Crear tensor de entrada (X) - usa los índices de los números
+        const xs = tf.tensor2d(this.historial.map((_, i) => [i]));
+        
+        // Crear tensor de salida (Y) - los números reales del historial
+        const ys = tf.tensor1d(this.historial.map(n => n), 'int32');
+
+        // CREAR LA ARQUITECTURA DE LA RED NEURONAL
+        this.modelo = tf.sequential();
+        
+        // Capa 1: 16 neuronas con activación ReLU
+        this.modelo.add(tf.layers.dense({units: 16, activation:'relu', inputShape:[1]}));
+        
+        // Capa 2: 16 neuronas con activación ReLU
+        this.modelo.add(tf.layers.dense({units: 16, activation:'relu'}));
+        
+        // Capa 3: 100 neuronas (una por cada número 0-99) con activación Softmax
+        this.modelo.add(tf.layers.dense({units: 100, activation:'softmax'}));
+
+        // COMPILAR EL MODELO
+        this.modelo.compile({
+            optimizer:'adam',      // Algoritmo de optimización
+            loss:'sparseCategoricalCrossentropy'  // Función de pérdida
         });
-        return frecuencia;
+
+        // ENTRENAR EL MODELO con los datos
+        await this.modelo.fit(xs, ys, {
+            epochs:5,    // 5 pasadas completas por los datos
+            verbose:0    // No mostrar progreso en consola
+        });
+        
+        // Marcar que el modelo está listo para usar
+        this.modeloListo = true;
     }
 
-    predecirNumerosFrios(cantidad = 5) {
-        const frecuencia = this.analizarFrecuencia();
-        const numerosOrdenados = Object.entries(frecuencia)
-            .sort((a, b) => a[1] - b[1])
-            .map(entry => entry[0]);
-        return numerosOrdenados.slice(0, cantidad);
+    // MÉTODO PRINCIPAL PARA HACER PREDICCIONES
+    async predecir(cantidad=5) {
+        try {
+            // Asegurarse de que el modelo esté entrenado
+            await this.entrenarModelo();
+            
+            // Array para guardar las predicciones
+            const predicciones = [];
+            
+            // Obtener el último índice del historial para predecir números futuros
+            const ultimoIndice = this.historial.length;
+
+            // Generar la cantidad de predicciones solicitadas
+            while(predicciones.length < cantidad){
+                // Crear tensor de entrada para la predicción
+                const input = tf.tensor2d([[ultimoIndice + predicciones.length]]);
+                
+                // Hacer la predicción con el modelo
+                const output = this.modelo.predict(input);
+                
+                // Obtener el número predicho (índice del valor más alto)
+                const predNum = output.argMax(1).dataSync()[0];
+                
+                // Si el número no está repetido, agregarlo a las predicciones
+                if(!predicciones.includes(predNum)) predicciones.push(predNum);
+            }
+
+            // Convertir números a formato string y agregar emojis aleatorios
+            return predicciones.map(n => ({
+                numero: n.toString().padStart(2,'0'),  // Formatear a 2 dígitos
+                emoji: this.emojis[Math.floor(Math.random() * this.emojis.length)]
+            }));
+        } catch(e){
+            // Si hay error en la IA, usar números aleatorios como respaldo
+            console.error("Error en IA:", e);
+            
+            return this.generarAleatorios(cantidad).map(n => ({
+                numero: n,
+                emoji: this.emojis[Math.floor(Math.random() * this.emojis.length)]
+            }));
+        }
     }
 
-    predecirNumerosCalientes(cantidad = 5) {
-        const frecuencia = this.analizarFrecuencia();
-        const numerosOrdenados = Object.entries(frecuencia)
-            .sort((a, b) => b[1] - a[1])
-            .map(entry => entry[0]);
-        return numerosOrdenados.slice(0, cantidad);
+    // MÉTODO DE RESPALDO PARA GENERAR NÚMEROS ALEATORIOS
+    generarAleatorios(cantidad){
+        const nums = [];
+        
+        // Generar números únicos del 0 al 99
+        while(nums.length < cantidad){
+            const n = Math.floor(Math.random()*100);
+            
+            // Solo agregar si no está repetido
+            if(!nums.includes(n)) nums.push(n.toString().padStart(2,'0'));
+        }
+        
+        return nums;
     }
 }
 
-// SEGUNDA IA: Análisis de Secuencias y Patrones Matemáticos
-class IAPatrones {
-    constructor() {
-        this.historial = [];
-    }
+// CREAR UNA INSTANCIA DE LA IA (objeto)
+const iaQuiniela = new IAQuinielaTF();
 
-    cargarHistorial(historial) {
-        this.historial = historial;
-    }
+// CONFIGURAR EL BOTÓN DE PREDICCIÓN CUANDO LA PÁGINA CARGUE
+document.addEventListener('DOMContentLoaded', ()=> {
+    // Obtener referencia al botón y al div de resultados
+    const btn = document.getElementById('btn-prediccion');
+    const resultado = document.getElementById('prediccion-resultado');
 
-    // Analiza números que siguen secuencias (ej: 05, 15, 25...)
-    predecirSecuencias(cantidad = 5) {
-        const secuencias = [];
+    // Si el botón existe, agregar evento click
+    btn?.addEventListener('click', async ()=> {
+        // Deshabilitar botón para evitar múltiples clics
+        btn.disabled = true;
         
-        // Buscar números que terminen en los mismos dígitos
-        for(let i = 0; i < 10 && secuencias.length < cantidad; i++) {
-            const numero = this.padNumber(i * 10 + i); // 00, 11, 22, etc.
-            if(!secuencias.includes(numero)) {
-                secuencias.push(numero);
-            }
-        }
+        // Mostrar mensaje de carga
+        resultado.innerHTML = `<p class="loading">🔮 Analizando historial con IA...</p>`;
 
-        // Completar con números basados en la fecha actual
-        const fecha = new Date();
-        const dia = fecha.getDate();
-        const mes = fecha.getMonth() + 1;
+        // Obtener predicciones de la IA
+        const pred = await iaQuiniela.predecir(5);
+
+        // Limpiar el contenedor de resultados
+        resultado.innerHTML = '';
         
-        // Agregar números relacionados con la fecha
-        const numeroDia = this.padNumber(dia % 100);
-        const numeroMes = this.padNumber(mes);
-        
-        if(!secuencias.includes(numeroDia)) {
-            secuencias.push(numeroDia);
-        }
-        if(!secuencias.includes(numeroMes)) {
-            secuencias.push(numeroMes);
-        }
+        // Crear contenedor para los números
+        const container = document.createElement('div');
+        container.className = 'numeros-lista';
 
-        return secuencias.slice(0, cantidad);
-    }
-
-    // Números basados en matemática simple (Fibonacci, primos, etc.)
-    predecirMatematicos(cantidad = 5) {
-        const numerosMatematicos = [];
-        
-        // Números Fibonacci (mod 100)
-        const fibonacci = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
-        fibonacci.forEach(num => {
-            if(numerosMatematicos.length < cantidad) {
-                const numeroFib = this.padNumber(num);
-                if(!numerosMatematicos.includes(numeroFib)) {
-                    numerosMatematicos.push(numeroFib);
-                }
-            }
-        });
-
-        // Números primos
-        const primos = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
-        primos.forEach(num => {
-            if(numerosMatematicos.length < cantidad) {
-                const numeroPrimo = this.padNumber(num);
-                if(!numerosMatematicos.includes(numeroPrimo)) {
-                    numerosMatematicos.push(numeroPrimo);
-                }
-            }
-        });
-
-        return numerosMatematicos.slice(0, cantidad);
-    }
-
-    padNumber(num) {
-        return num.toString().padStart(2, '0');
-    }
-}
-
-// SISTEMA PRINCIPAL QUE COMBINA AMBAS IAs
-class SistemaIAQuiniela {
-    constructor() {
-        this.iaFrecuencia = new IAFrecuencia();
-        this.iaPatrones = new IAPatrones();
-        this.iaPatrones.cargarHistorial(this.iaFrecuencia.historial);
-    }
-
-    // Método principal que combina ambas IAs
-    obtenerPrediccionCompleta() {
-        const prediccionFrecuencia = this.iaFrecuencia.predecirNumerosFrios(4);
-        const prediccionPatrones = this.iaPatrones.predecirSecuencias(3);
-        const prediccionMatematicos = this.iaPatrones.predecirMatematicos(3);
-        
-        // Combinar todas las predicciones y eliminar duplicados
-        const todasPredicciones = [
-            ...prediccionFrecuencia,
-            ...prediccionPatrones,
-            ...prediccionMatematicos
-        ];
-        
-        const prediccionUnica = [...new Set(todasPredicciones)];
-        
-        // Si no hay suficientes, completar con aleatorios
-        while(prediccionUnica.length < 5) {
-            const randomNum = this.padNumber(Math.floor(Math.random() * 100));
-            if(!prediccionUnica.includes(randomNum)) {
-                prediccionUnica.push(randomNum);
-            }
-        }
-
-        return {
-            principales: prediccionUnica.slice(0, 5),
-            frecuencia: prediccionFrecuencia,
-            patrones: prediccionPatrones,
-            matematicos: prediccionMatematicos
-        };
-    }
-
-    // Predicción simple (como antes, para compatibilidad)
-    obtenerPrediccionSimple() {
-        const prediccion = this.obtenerPrediccionCompleta();
-        return prediccion.principales;
-    }
-
-    padNumber(num) {
-        return num.toString().padStart(2, '0');
-    }
-}
-
-// Inicializar el sistema de IA
-const sistemaIA = new SistemaIAQuiniela();
-
-// Manejar el botón de predicción
-document.addEventListener('DOMContentLoaded', function() {
-    const btnPrediccion = document.getElementById('btn-prediccion');
-    const resultadoDiv = document.getElementById('prediccion-resultado');
-
-    if(btnPrediccion) {
-        btnPrediccion.addEventListener('click', function() {
-            resultadoDiv.innerHTML = `
-                <div class="loading-container">
-                    <p class="loading">🔮 IA 1: Analizando frecuencias históricas...</p>
-                    <p class="loading">🎯 IA 2: Buscando patrones matemáticos...</p>
-                    <p>Procesando con 2 sistemas de inteligencia artificial</p>
-                </div>
+        // Crear un div para cada número predicho
+        pred.forEach(item => {
+            const numDiv = document.createElement('div');
+            numDiv.className = 'numero-predicho';
+            
+            // HTML interno con emoji y número
+            numDiv.innerHTML = `
+                <span style="font-size:2rem">${item.emoji}</span><br>
+                <span style="font-size:2.5rem; font-weight:bold;">${item.numero}</span>
             `;
             
-            // Simular procesamiento más largo por las 2 IAs
-            setTimeout(() => {
-                const prediccionCompleta = sistemaIA.obtenerPrediccionCompleta();
-                
-                resultadoDiv.innerHTML = `
-                    <div class="prediccion-completa">
-                        <h4 style="color: #E65100; margin-bottom: 1.5rem; font-size: 1.4rem;">🎯 PREDICCIÓN COMBINADA - 2 SISTEMAS IA</h4>
-                        
-                        <!-- Números principales -->
-                        <div class="seccion-prediccion">
-                            <h5 style="color: #FF8F00; margin-bottom: 1rem;">⭐ Números Recomendados</h5>
-                            <div class="numeros-lista">
-                                ${prediccionCompleta.principales.map(num => `
-                                    <div class="numero-predicho" style="
-                                        background: linear-gradient(135deg, #FF9800, #FF5722);
-                                        color: white;
-                                        width: 70px;
-                                        height: 70px;
-                                        border-radius: 50%;
-                                        display: flex;
-                                        align-items: center;
-                                        justify-content: center;
-                                        font-size: 1.8rem;
-                                        font-weight: bold;
-                                        box-shadow: 0 8px 20px rgba(255, 87, 34, 0.4);
-                                        border: 3px solid #E65100;
-                                        animation: pulse 1.5s infinite;
-                                    ">${num}</div>
-                                `).join('')}
-                            </div>
-                        </div>
+            // Estilos personalizados para hacerlos más grandes
+            numDiv.style.width = '100px';
+            numDiv.style.height = '100px';
+            numDiv.style.fontSize = '2rem';
+            numDiv.style.borderWidth = '4px';
 
-                        <!-- Detalles de las IAs -->
-                        <div class="detalles-ia">
-                            <div class="ia-detalle">
-                                <h6 style="color: #FF8E35;">🎯 IA Patrones</h6>
-                                <div class="numeros-pequenos">
-                                    ${prediccionCompleta.patrones.map(num => `
-                                        <span class="numero-pequeno">${num}</span>
-                                    `).join('')}
-                                </div>
-                            </div>
-                            
-                            <div class="ia-detalle">
-                                <h6 style="color: #FFB74D;">📊 IA Matemática</h6>
-                                <div class="numeros-pequenos">
-                                    ${prediccionCompleta.matematicos.map(num => `
-                                        <span class="numero-pequeno">${num}</span>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        </div>
-
-                        <p style="margin-top: 20px; color: #FF8F00; font-size: 0.9rem; font-style: italic;">
-                            🤖 Combinación de 2 sistemas IA: Análisis de frecuencia + Patrones matemáticos
-                        </p>
-                    </div>
-                `;
-            }, 2000);
+            // Agregar el número al contenedor
+            container.appendChild(numDiv);
         });
-    }
+
+        // Agregar el contenedor al resultado final
+        resultado.appendChild(container);
+        
+        // Re-habilitar el botón
+        btn.disabled = false;
+    });
 });
