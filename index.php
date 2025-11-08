@@ -33,36 +33,43 @@ session_start();
             </div>
         </div>
     </header>
-
+    <br>
     <main class="container">
-        <section class="hero">
-            <h2>Bienvenido a la Agencia De Quiniela 297</h2>
-            <p>Juega a los números tradicionales con nuestra plataforma</p>
+        <!-- CONTENEDOR FLEX PARA PONER LAS DOS SECCIONES AL LADO -->
+        <div style="display: flex; gap: 2rem; align-items: flex-start;">
             
-            <?php if(!isset($_SESSION['usuario_id'])): ?>
-                <div class="cta-buttons">
-                    <a href="php/inicio_sesion.php" class="btn">Iniciar Sesión</a>
-                    <a href="php/registro.php" class="btn" style="background-color: #27ae60;">Crear Cuenta</a>
-                </div>
-            <?php else: ?>
-                <div class="user-info">
-                    <h3>Hola, <?php echo $_SESSION['usuario_nombre']; ?></h3>
-                    <p>Saldo disponible: $<?php echo $_SESSION['saldo']; ?></p>
-                    <div class="actions">
-                        <a href="php/apostar.php" class="btn">Hacer Apuesta</a>
-                        <a href="php/mis_apuestas.php" class="btn">Ver Mis Apuestas</a>
+            <!-- SECCIÓN IZQUIERDA: BIENVENIDA Y LOGIN -->
+            <section class="hero" style="flex: 1;">
+                <h2>Bienvenido a la Agencia De Quiniela 297</h2>
+                <p>Juega a los números tradicionales con nuestra plataforma</p>
+                
+                <?php if(!isset($_SESSION['usuario_id'])): ?>
+                    <div class="cta-buttons">
+                        <a href="php/inicio_sesion.php" class="btn">Iniciar Sesión</a>
+                        <a href="php/registro.php" class="btn" style="background-color: #27ae60;">Crear Cuenta</a>
                     </div>
-                </div>
-            <?php endif; ?>
-        </section>
+                <?php else: ?>
+                    <div class="user-info">
+                        <h3>Hola, <?php echo $_SESSION['usuario_nombre']; ?></h3>
+                        <p>Saldo disponible: $<?php echo $_SESSION['saldo']; ?></p>
+                        <div class="actions">
+                            <a href="php/apostar.php" class="btn">Hacer Apuesta</a>
+                            <a href="php/mis_apuestas.php" class="btn">Ver Mis Apuestas</a>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </section>
 
-        <section class="prediccion">
-            <h3>Predicción de Números con IA</h3>
-            <div id="prediccion-resultado">
-                <p>Haz clic para obtener una predicción</p>
-            </div>
-            <button id="btn-prediccion" class="btn">Obtener Predicción</button>
-        </section>
+            <!-- SECCIÓN DERECHA: PREDICCIÓN CON IA -->
+            <section class="prediccion" style="flex: 1;">
+                <h3>Predicción de Números con IA</h3>
+                <div id="prediccion-resultado">
+                    <p>Haz clic para obtener una predicción</p>
+                </div>
+                <button id="btn-prediccion" class="btn">Obtener Predicción</button>
+            </section>
+            
+        </div>
     </main>
 
     <footer>

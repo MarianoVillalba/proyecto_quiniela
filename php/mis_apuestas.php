@@ -46,7 +46,7 @@ $apuestas = $stmt->fetchAll();
             </nav>
         </div>
     </header>
-
+    <br>
     <main class="container">
         <div class="form-container">
             <h2>Mis Apuestas</h2>

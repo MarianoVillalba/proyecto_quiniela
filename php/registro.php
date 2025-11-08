@@ -65,7 +65,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
         </nav>
     </div>
 </header>
-
+<br>
 <main class="container">
     <div class="form-container">
         <h2>Crear Cuenta</h2>
